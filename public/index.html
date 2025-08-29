@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Analyzer Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab-button {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background-color: white;
+            color: #333;
+            border-bottom: 3px solid #4CAF50;
+        }
+        .tab-button:hover {
+            background-color: #e9ecef;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            padding: 30px;
+        }
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="url"], input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+        .btn:hover {
+            background-color: #45a049;
+        }
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .loading {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #b8daff;
+            color: #004085;
+        }
+        
+        .analysis-result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+        .screenshot {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .transcript-segment {
+            margin: 10px 0;
+            padding: 15px;
+            background-color: white;
+            border-left: 4px solid #4CAF50;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .speaker {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .ai-probability {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .ai-high {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .ai-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .ai-low {
+            color: #28a745;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>YouTube Analyzer Service</h1>
+        
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-button active" data-tab="analyze">
+                📊 Analyze Video
+            </button>
+            <button class="tab-button" data-tab="result">
+                📋 Get Results
+            </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Analyze Tab -->
+            <div id="analyze-tab" class="tab-pane active">
+                <p>Enter a YouTube URL to analyze the video content, extract transcripts, and detect AI-generated content.</p>
+                
+                <form id="analyzeForm">
+                    <div class="form-group">
+                        <label for="youtubeUrl">YouTube URL:</label>
+                        <input 
+                            type="url" 
+                            id="youtubeUrl" 
+                            name="url" 
+                            placeholder="https://www.youtube.com/watch?v=..." 
+                            required
+                        >
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn">Analyze Video</button>
+                </form>
+
+                <div id="analyzeResult" class="result"></div>
+            </div>
+
+            <!-- Result Tab -->
+            <div id="result-tab" class="tab-pane">
+                <p>Enter an analysis ID to retrieve the results of a previous analysis.</p>
+                
+                <form id="resultForm">
+                    <div class="form-group">
+                        <label for="analysisId">Analysis ID:</label>
+                        <input 
+                            type="text" 
+                            id="analysisId" 
+                            name="id" 
+                            placeholder="e.g., 550e8400-e29b-41d4-a716-446655440000" 
+                            required
+                        >
+                    </div>
+                    <button type="submit" id="resultBtn" class="btn btn-secondary">Get Results</button>
+                </form>
+
+                <div id="resultResult" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Shared Analysis Display -->
+        <div id="analysisResult" class="analysis-result"></div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
