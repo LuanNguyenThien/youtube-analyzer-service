@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  youtube-analyzer:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY}
+      - ELEVENLABS_API_URL=${ELEVENLABS_API_URL:-https://api.elevenlabs.io/v1}
+      - GPTZERO_API_KEY=${GPTZERO_API_KEY}
+      - GPTZERO_API_URL=${GPTZERO_API_URL:-https://api.gptzero.me/v2}
+      - UPLOAD_DIR=./uploads
+      - RESULTS_DIR=./results
+      - SCREENSHOTS_DIR=./screenshots
+      - FFMPEG_PATH=/usr/bin/ffmpeg
+      - AUDIO_FORMAT=wav
+      - AUDIO_SAMPLE_RATE=16000
+      - AUDIO_CHANNELS=1
+      - AUDIO_BITDEPTH=16
+      - PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome-stable
+      - PUPPETEER_HEADLESS=true
+      - PUPPETEER_TIMEOUT=30000
+      - CORS_ORIGIN=*
+      - LOG_LEVEL=info
+      - LOG_FILE=./logs/app.log
+    volumes:
+      - ./uploads:/usr/src/app/uploads
+      - ./results:/usr/src/app/results
+      - ./screenshots:/usr/src/app/screenshots
+      - ./logs:/usr/src/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
