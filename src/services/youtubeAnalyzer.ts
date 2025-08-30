@@ -118,24 +118,37 @@ async function takeVideoScreenshot(url: string, analysisId: string): Promise<str
   try {
     const headless = process.env.PUPPETEER_HEADLESS !== 'false' ? 'new' : false;
     const timeout = parseInt(process.env.PUPPETEER_TIMEOUT || '30000');
+    const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/google-chrome-stable';
 
-    logger.info(`Using Puppeteer bundled Chrome`);
+    logger.info(`Using Chrome at: ${executablePath}`);
+
+    // Parse additional args from environment
+    const additionalArgs = process.env.PUPPETEER_ARGS ? 
+      process.env.PUPPETEER_ARGS.split(',').map(arg => arg.trim()) : [];
+
+    const defaultArgs = [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--disable-gpu',
+      '--disable-web-security',
+      '--disable-features=VizDisplayCompositor',
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+      '--disable-features=TranslateUI',
+      '--disable-ipc-flooding-protection',
+      '--single-process'
+    ];
 
     browser = await puppeteer.launch({
       headless,
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-accelerated-2d-canvas',
-        '--no-first-run',
-        '--disable-gpu',
-        '--disable-web-security',
-        '--disable-features=VizDisplayCompositor',
-        '--disable-background-timer-throttling',
-        '--disable-backgrounding-occluded-windows',
-        '--disable-renderer-backgrounding'
-      ]
+      executablePath,
+      args: [...defaultArgs, ...additionalArgs],
+      timeout
     });
 
     page = await browser.newPage();

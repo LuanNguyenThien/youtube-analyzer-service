@@ -1,17 +1,16 @@
-version: '3.8'
-
 services:
   youtube-analyzer:
     build: .
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
       - NODE_ENV=production
       - PORT=8080
       - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY}
       - ELEVENLABS_API_URL=${ELEVENLABS_API_URL:-https://api.elevenlabs.io/v1}
-      - GPTZERO_API_KEY=${GPTZERO_API_KEY}
-      - GPTZERO_API_URL=${GPTZERO_API_URL:-https://api.gptzero.me/v2}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
       - UPLOAD_DIR=./uploads
       - RESULTS_DIR=./results
       - SCREENSHOTS_DIR=./screenshots
@@ -23,6 +22,10 @@ services:
       - PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome-stable
       - PUPPETEER_HEADLESS=true
       - PUPPETEER_TIMEOUT=30000
+      - PUPPETEER_ARGS=--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage,--disable-accelerated-2d-canvas,--no-first-run,--no-zygote,--disable-gpu,--disable-background-timer-throttling,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding,--disable-features=TranslateUI,--disable-ipc-flooding-protection,--single-process
+      - CHROME_DEVEL_SANDBOX=/usr/bin/google-chrome-stable
+      - PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+      - HOME=/home/nodeuser
       - CORS_ORIGIN=*
       - LOG_LEVEL=info
       - LOG_FILE=./logs/app.log

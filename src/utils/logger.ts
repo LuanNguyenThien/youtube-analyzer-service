@@ -18,6 +18,15 @@ const logger = winston.createLogger({
   ),
   defaultMeta: { service: 'youtube-analyzer' },
   transports: [
+    // Always add console transport for Docker logs
+    new winston.transports.Console({
+      format: winston.format.combine(
+        winston.format.colorize(),
+        winston.format.printf(({ level, message, timestamp, service }) => {
+          return `${timestamp} [${service}] ${level}: ${message}`;
+        })
+      )
+    }),
     // Write all logs with importance level of `error` or less to `error.log`
     new winston.transports.File({
       filename: path.join(logDir, 'error.log'),
@@ -30,14 +39,14 @@ const logger = winston.createLogger({
   ]
 });
 
-// If we're not in production, log to the console as well
-if (process.env.NODE_ENV !== 'production') {
-  logger.add(new winston.transports.Console({
-    format: winston.format.combine(
-      winston.format.colorize(),
-      winston.format.simple()
-    )
-  }));
-}
+// Remove the conditional console transport since we always want it
+// if (process.env.NODE_ENV !== 'production') {
+//   logger.add(new winston.transports.Console({
+//     format: winston.format.combine(
+//       winston.format.colorize(),
+//       winston.format.simple()
+//     )
+//   }));
+// }
 
 export { logger };
